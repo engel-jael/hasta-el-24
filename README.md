@@ -14,8 +14,12 @@ Todo está en `index.html`, dentro del bloque `const CONFIG = { ... }` al inicio
 - Trivia (día 13): `ok` es el índice de la respuesta correcta (0 = primera opción).
 
 ## Fotos
-Sube tus fotos a la carpeta `fotos/` con estos nombres (o cambia la ruta en CONFIG):
-- `fotos/dia05.jpg`, `fotos/dia11.jpg`, `fotos/dia18.jpg`
+Las fotos están en la carpeta `fotos/` y se conectan en CONFIG (campo `foto`):
+- Día 5 → `fotos/IMG_1641.JPEG`
+- Día 11 → `fotos/IMG_2692.JPEG`
+- Día 18 → `fotos/IMG_7911.JPEG`
+
+GitHub distingue mayúsculas: `.JPEG` no es lo mismo que `.jpg`.
 
 Si una foto aún no está, se muestra un marcador bonito en vez de una imagen rota. Usa fotos de menos de ~500 KB para que carguen rápido.
 

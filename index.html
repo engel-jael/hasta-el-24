@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B31B2C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Un calendario de adviento hecho con mucho amor.">
+<title>Hasta el 24 · Para Alejandra</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rojo:#B31B2C; --rojo-osc:#7E1020; --fucsia:#E83E8C; --rosa:#FFB6C1;
+  --menta:#4ECDC4; --crema:#FFFDF7; --oro:#D4AF37; --oro2:#F9E076;
+  --tinta:#4a1820;
+  --script:'Great Vibes','Brush Script MT',cursive;
+  --serif:'Playfair Display',Georgia,'Times New Roman',serif;
+  --sans:'Quicksand','Nunito','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:var(--sans); color:var(--tinta);
+  background-color:var(--rojo);
+  background-image:
+    radial-gradient(rgba(255,255,255,.10) 1.2px,transparent 1.6px),
+    radial-gradient(rgba(0,0,0,.10) 1.2px,transparent 1.6px);
+  background-size:22px 22px,22px 22px;
+  background-position:0 0,11px 11px;
+  padding:max(10px,env(safe-area-inset-top)) 10px max(18px,env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+body.modal-abierto{overflow:hidden}
+#nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+/* ---------- Marco ---------- */
+.marco{
+  position:relative; z-index:1; max-width:760px; margin:0 auto;
+  border:3px solid var(--rosa); border-radius:22px;
+  box-shadow:0 0 0 6px var(--rojo),0 0 0 8px rgba(255,182,193,.55),0 18px 40px rgba(0,0,0,.35);
+  padding:0 12px 18px; background:rgba(126,16,32,.25);
+}
+.esquina{position:absolute;width:44px;height:44px;color:var(--oro2);z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.esquina.tl{top:-14px;left:-14px}
+.esquina.tr{top:-14px;right:-14px;transform:scaleX(-1)}
+.esquina.bl{bottom:-14px;left:-14px;transform:scaleY(-1)}
+.esquina.br{bottom:-14px;right:-14px;transform:scale(-1,-1)}
+
+/* ---------- Encabezado con festón ---------- */
+.cabecera{
+  position:relative; margin:0 -12px 34px; padding:22px 16px 14px;
+  background:var(--crema); border-radius:19px 19px 0 0; text-align:center;
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.22));
+}
+.cabecera::after{
+  content:""; position:absolute; left:0; right:0; bottom:-15px; height:16px;
+  background:radial-gradient(circle at 14px 0,var(--crema) 13px,transparent 13.6px) 0 0/28px 16px repeat-x;
+}
+.titulo{
+  font-family:var(--script); font-weight:400; color:var(--rojo);
+  font-size:clamp(3.2rem,15vw,4.6rem); line-height:1; letter-spacing:.5px;
+  text-shadow:0 2px 0 rgba(212,175,55,.35);
+}
+.mono{width:86px;height:50px;display:block;margin:2px auto 4px}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center}
+.etiqueta{
+  font-family:var(--serif); font-weight:600; font-size:.74rem; letter-spacing:.18em;
+  color:var(--crema); background:var(--fucsia); padding:5px 14px 4px; border-radius:999px;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);
+}
+.etiqueta.b{background:var(--menta);color:#0d4a46}
+.cuenta{margin-top:10px;font-size:.9rem;font-weight:700;color:var(--rojo-osc)}
+.cuenta b{font-family:var(--serif);font-size:1.1rem;color:var(--fucsia)}
+
+.banner-test{
+  position:relative; z-index:2; max-width:760px; margin:0 auto 14px; padding:8px 12px;
+  background:#fff3c4; color:#5b4300; border:2px dashed var(--oro); border-radius:12px;
+  font-size:.82rem; display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+}
+.banner-test button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:5px 10px;background:var(--oro);color:#fff;cursor:pointer}
+
+/* ---------- Cuadrícula ---------- */
+.grid{
+  display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:minmax(80px,21vw);
+  grid-auto-flow:dense; gap:9px;
+}
+@media (min-width:640px){.grid{grid-template-columns:repeat(6,1fr);grid-auto-rows:104px;gap:12px}}
+.w{grid-column:span 2}.t{grid-row:span 2}.g{grid-column:span 2;grid-row:span 2}
+
+.caja{
+  --rib:var(--crema); --ico:#fff;
+  position:relative; border:0; border-radius:12px; cursor:pointer; overflow:hidden;
+  font:inherit; color:inherit; isolation:isolate;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 5px 0 rgba(0,0,0,.18),0 8px 16px rgba(0,0,0,.25);
+  transition:transform .2s ease,filter .3s ease;
+  transform-style:preserve-3d; perspective:600px;
+}
+.caja:active{transform:scale(.96)}
+.caja:focus-visible{outline:3px solid var(--oro2);outline-offset:3px}
+/* Cintas */
+.caja .cv,.caja .ch{position:absolute;background:var(--rib);z-index:1;box-shadow:0 0 0 1.5px rgba(0,0,0,.06);transition:transform .45s ease,opacity .45s}
+.caja .cv{top:0;bottom:0;left:50%;width:12px;transform:translateX(-50%)}
+.caja .ch{left:0;right:0;top:50%;height:12px;transform:translateY(-50%)}
+.caja .ico{position:absolute;top:7px;left:7px;width:28%;max-width:44px;min-width:22px;aspect-ratio:1;color:var(--ico);z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.g .ico,.t .ico{max-width:52px}
+.caja .num{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
+  width:clamp(36px,11vw,50px);aspect-ratio:1;border-radius:50%;
+  background:var(--crema);border:2px solid rgba(212,175,55,.8);
+  box-shadow:0 2px 6px rgba(0,0,0,.25),inset 0 0 0 3px #fff;
+  display:grid;place-items:center;font-family:var(--serif);font-weight:800;
+  font-size:clamp(1.05rem,4.6vw,1.45rem);color:var(--rojo);
+}
+.g .num{width:clamp(48px,15vw,64px);font-size:clamp(1.4rem,6vw,1.9rem)}
+.caja .insignia{position:absolute;top:6px;right:6px;z-index:4;width:22px;height:22px;border-radius:50%;background:var(--crema);color:var(--fucsia);display:none;place-items:center;font-size:.8rem;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+
+/* Temas y patrones (CSS puro) */
+.th-0{background-color:var(--fucsia);background-image:radial-gradient(rgba(255,255,255,.55) 3px,transparent 3.6px);background-size:16px 16px;--rib:var(--crema)}
+.th-1{background-color:var(--menta);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 6px,transparent 6px 14px);--rib:var(--rojo)}
+.th-2{background-color:var(--rosa);--ico:var(--rojo);--rib:var(--menta);
+  background-image:repeating-linear-gradient(0deg,transparent 0 9px,rgba(179,27,44,.22) 9px 13px,transparent 13px 20px),repeating-linear-gradient(90deg,transparent 0 9px,rgba(232,62,140,.25) 9px 13px,transparent 13px 20px)}
+.th-3{--z:rgba(179,27,44,.85);--ico:var(--rojo);--rib:var(--fucsia);background-color:var(--crema);
+  background-image:linear-gradient(135deg,var(--z) 25%,transparent 25%),linear-gradient(225deg,var(--z) 25%,transparent 25%),linear-gradient(315deg,var(--z) 25%,transparent 25%),linear-gradient(45deg,var(--z) 25%,transparent 25%);
+  background-size:18px 18px;background-position:-9px 0,-9px 0,0 0,0 0}
+.th-4{background-color:var(--rojo-osc);background-image:radial-gradient(rgba(249,224,118,.7) 2px,transparent 2.6px),radial-gradient(rgba(249,224,118,.35) 2px,transparent 2.6px);background-size:18px 18px;background-position:0 0,9px 9px;--rib:var(--oro2);--ico:var(--oro2)}
+.th-5{background-color:var(--crema);--ico:var(--fucsia);--rib:var(--rojo);
+  background-image:repeating-linear-gradient(-45deg,rgba(78,205,196,.55) 0 7px,transparent 7px 16px)}
+
+/* Día 24 dorado */
+.caja.d24{
+  grid-column:1/-1; grid-row:span 2;
+  background:linear-gradient(135deg,#a8821c 0%,var(--oro) 22%,var(--oro2) 45%,#fff4c2 52%,var(--oro2) 60%,var(--oro) 80%,#9c7814 100%);
+  --rib:var(--rojo); --ico:var(--rojo);
+}
+.caja.d24::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 62%);
+  transform:translateX(-120%);animation:destello 3.2s ease-in-out infinite;
+}
+.caja.d24 .cv,.caja.d24 .ch{width:18px}.caja.d24 .ch{height:18px;width:auto}
+.caja.d24 .num{width:clamp(56px,17vw,76px);font-size:clamp(1.6rem,7vw,2.2rem)}
+.caja.d24 .noche{
+  position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);
+  font-family:var(--script);font-size:clamp(1.7rem,8vw,2.3rem);color:var(--rojo);
+  background:var(--crema);padding:0 18px;border-radius:999px;line-height:1.35;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap
+}
+.caja.d24 .ico{width:auto;height:44%;max-width:none;left:14px;top:12px}
+.caja.d24 .ico2{position:absolute;right:14px;top:12px;height:44%;aspect-ratio:1;color:var(--rojo);z-index:2}
+@keyframes destello{0%,35%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+
+/* Estados */
+.caja.hoy:not(.abierta){animation:latido 1.8s ease-in-out infinite}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.045);box-shadow:inset 0 0 0 2px #fff,0 0 0 4px var(--oro2),0 8px 18px rgba(0,0,0,.3)}}
+.caja.abierta{filter:saturate(.55) brightness(1.08)}
+.caja.abierta .cv,.caja.abierta .ch{opacity:0}
+.caja.abierta .insignia{display:grid}
+.caja.abierta .num{background:#fff;color:var(--fucsia)}
+.caja.sacudir{animation:sacudir .5s ease}
+@keyframes sacudir{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px) rotate(-3deg)}30%{transform:translateX(6px) rotate(3deg)}45%{transform:translateX(-5px) rotate(-2deg)}60%{transform:translateX(4px) rotate(2deg)}75%{transform:translateX(-2px)}}
+.caja.abriendo{animation:abrir .75s ease forwards;z-index:5}
+.caja.abriendo .cv{transform:translateX(-50%) scaleY(0)}
+.caja.abriendo .ch{transform:translateY(-50%) scaleX(0)}
+@keyframes abrir{0%{transform:none}30%{transform:scale(1.12) rotate(-4deg)}65%{transform:scale(1.05) rotateY(180deg)}100%{transform:scale(1) rotateY(360deg)}}
+
+.pie{position:relative;z-index:1;text-align:center;margin-top:22px;color:var(--rosa);font-family:var(--script);font-size:1.6rem}
+
+/* ---------- Botón de música ---------- */
+.musica{
+  position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:12px;
+  width:48px;height:48px;border-radius:50%;border:2px solid var(--oro2);cursor:pointer;
+  background:var(--crema);color:var(--rojo);display:grid;place-items:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.musica svg{width:24px;height:24px}
+.musica.on{background:var(--fucsia);color:#fff;animation:pulso 1.6s ease-in-out infinite}
+@keyframes pulso{50%{box-shadow:0 0 0 8px rgba(232,62,140,.25),0 4px 14px rgba(0,0,0,.35)}}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;z-index:70;left:50%;bottom:max(24px,env(safe-area-inset-bottom));
+  transform:translate(-50%,140%);max-width:min(92vw,420px);
+  background:var(--crema);color:var(--rojo);border:2px solid var(--rosa);
+  padding:12px 18px;border-radius:16px;font-weight:700;text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s;
+  opacity:0;pointer-events:none;
+}
+.toast.ver{transform:translate(-50%,0);opacity:1}
+
+/* ---------- Modal postal ---------- */
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(60,6,14,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal.ver{display:flex;animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0}}
+.postal{
+  position:relative;width:min(100%,440px);max-height:88vh;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--crema);border-radius:18px;padding:22px 18px 18px;
+  box-shadow:0 0 0 6px var(--crema),0 0 0 8px var(--rosa),0 24px 50px rgba(0,0,0,.45);
+  background-image:radial-gradient(rgba(232,62,140,.08) 1px,transparent 1.5px);background-size:14px 14px;
+  animation:postalIn .5s cubic-bezier(.2,1.3,.4,1);
+}
+@keyframes postalIn{from{transform:translateY(30px) rotate(-3deg) scale(.9);opacity:0}}
+.postal .cerrar-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--rosa);color:var(--rojo);font-size:1.3rem;cursor:pointer;line-height:1}
+.postal .sello{position:absolute;top:14px;left:14px;width:46px;height:54px;border:2px dashed var(--fucsia);border-radius:4px;display:grid;place-items:center;color:var(--rojo);transform:rotate(-6deg);background:#fff}
+.postal .sello svg{width:28px;height:28px}
+.postal h2{font-family:var(--serif);text-align:center;color:var(--rojo);font-size:1.05rem;letter-spacing:.22em;text-transform:uppercase;margin-top:6px}
+.postal h3{font-family:var(--script);font-weight:400;text-align:center;color:var(--fucsia);font-size:2.4rem;line-height:1.1;margin:2px 0 12px}
+.frase{
+  position:relative;margin:6px 4px 18px;padding:18px 20px 14px;text-align:center;
+  border:2px solid var(--oro);border-radius:14px;background:#fff;
+  font-family:var(--script);font-size:1.75rem;line-height:1.25;color:var(--rojo);
+  box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5.5px rgba(212,175,55,.45);
+}
+.frase::before,.frase::after{position:absolute;font-family:var(--serif);font-size:3.2rem;color:var(--oro);line-height:1}
+.frase::before{content:"“";top:-8px;left:8px}
+.frase::after{content:"”";bottom:-30px;right:10px}
+.frase .cora{display:block;font-family:var(--sans);font-size:.9rem;color:var(--fucsia);margin-top:6px}
+.sorpresa{font-size:1rem;line-height:1.6}
+.sorpresa p{margin:0 0 10px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:700 1rem var(--sans);border:0;border-radius:999px;padding:12px 22px;cursor:pointer;text-decoration:none;
+  background:var(--rojo);color:#fff;box-shadow:0 4px 0 var(--rojo-osc);min-height:44px
+}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--rojo-osc)}
+.btn.sec{background:var(--menta);color:#0d4a46;box-shadow:0 4px 0 #2a9d95}
+.btn.oro{background:var(--oro);box-shadow:0 4px 0 #9c7814}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.firma{font-family:var(--script);font-size:1.7rem;color:var(--fucsia);text-align:right;margin-top:6px}
+.carta-t{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--rojo);text-align:center;margin-bottom:8px}
+
+/* Polaroid */
+.polaroid{background:#fff;padding:12px 12px 14px;box-shadow:0 8px 20px rgba(0,0,0,.22);transform:rotate(-2deg);margin:6px auto 8px;max-width:290px;position:relative}
+.polaroid::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:22px;transform:translateX(-50%) rotate(3deg);background:rgba(255,182,193,.75)}
+.polaroid img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f3e9e1}
+.polaroid .vacia{display:none;aspect-ratio:1;background:repeating-linear-gradient(45deg,#fff5f7 0 10px,#ffe9ee 10px 20px);place-items:center;text-align:center;color:var(--fucsia);font-weight:700;padding:18px}
+.polaroid .vacia svg{width:54px;height:54px;margin:0 auto 6px;display:block}
+.polaroid.sin-foto img{display:none}.polaroid.sin-foto .vacia{display:grid}
+.polaroid figcaption{font-family:var(--script);font-size:1.6rem;text-align:center;color:var(--tinta);margin-top:8px;line-height:1.2}
+
+/* Canción */
+.disco{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--rojo),var(--fucsia));color:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 18px rgba(179,27,44,.3)}
+.vinilo{flex:none;width:78px;height:78px;border-radius:50%;background:repeating-radial-gradient(#111 0 2px,#2b2b2b 2px 4px);position:relative;animation:girar 3s linear infinite;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
+.vinilo::after{content:"♥";position:absolute;inset:27px;border-radius:50%;background:var(--oro2);color:var(--rojo);display:grid;place-items:center;font-size:.8rem}
+@keyframes girar{to{transform:rotate(360deg)}}
+.disco .t{font-family:var(--serif);font-weight:800;font-size:1.1rem;line-height:1.2}
+.disco .a{opacity:.9;font-size:.9rem}
+.barra{height:5px;background:rgba(255,255,255,.3);border-radius:9px;margin-top:10px;overflow:hidden}
+.barra i{display:block;height:100%;width:30%;background:#fff;border-radius:9px;animation:progreso 12s linear infinite}
+@keyframes progreso{from{width:0}to{width:100%}}
+.nota{margin-top:14px;padding:12px 14px;border-left:4px solid var(--menta);background:#f1fbfa;border-radius:0 12px 12px 0}
+
+/* Vale */
+.vale{position:relative;margin:8px 4px;padding:20px 18px;text-align:center;background:#fff7f9;border:3px dashed var(--fucsia);border-radius:14px}
+.vale::before,.vale::after{content:"";position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:var(--crema);transform:translateY(-50%);border:3px dashed var(--fucsia)}
+.vale::before{left:-16px;clip-path:inset(0 0 0 50%)}.vale::after{right:-16px;clip-path:inset(0 50% 0 0)}
+.vale .por{font-family:var(--serif);letter-spacing:.3em;font-size:.8rem;color:var(--rojo)}
+.vale .que{font-family:var(--script);font-size:2.3rem;color:var(--fucsia);line-height:1.1;margin:4px 0 8px}
+.vale small{display:block;color:#8a5560;margin-top:8px}
+.canjeado{display:inline-block;margin-top:12px;padding:4px 14px;border:3px solid var(--menta);color:#1f8a82;font-weight:800;letter-spacing:.12em;transform:rotate(-6deg);border-radius:8px}
+
+/* Recuerdo */
+.recuerdo .fecha{display:inline-block;background:var(--menta);color:#0d4a46;font-weight:700;padding:3px 12px;border-radius:999px;font-size:.85rem;margin-bottom:8px}
+
+/* Reto */
+.reto{background:linear-gradient(135deg,#fff,#fff0f4);border:2px solid var(--rosa);border-radius:16px;padding:16px;text-align:center}
+.reto .q{font-family:var(--serif);font-size:1.2rem;color:var(--rojo);margin:6px 0}
+
+/* Rasca y gana */
+.rasca{position:relative;width:100%;max-width:320px;aspect-ratio:16/10;margin:8px auto;border-radius:16px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.rasca .premio{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:linear-gradient(135deg,var(--rosa),#fff);color:var(--rojo)}
+.rasca .premio b{display:block;font-family:var(--script);font-weight:400;font-size:2.2rem;color:var(--fucsia);line-height:1.1}
+.rasca canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s}
+.rasca canvas.fuera{opacity:0;pointer-events:none}
+
+/* Trivia */
+.trivia .prog{text-align:center;font-size:.85rem;color:#8a5560;margin-bottom:6px}
+.trivia .preg{font-family:var(--serif);font-size:1.15rem;color:var(--rojo);text-align:center;margin-bottom:12px}
+.opciones{display:grid;gap:8px}
+.op{font:600 1rem var(--sans);text-align:left;padding:12px 14px;border-radius:12px;border:2px solid var(--rosa);background:#fff;color:var(--tinta);cursor:pointer;min-height:44px}
+.op.ok{background:#e3faf7;border-color:var(--menta)}
+.op.mal{background:#ffe8ec;border-color:var(--rojo)}
+.op:disabled{cursor:default}
+.resultado{text-align:center}
+.resultado .pts{font-family:var(--serif);font-size:2.6rem;color:var(--fucsia);font-weight:800}
+
+/* Carta Nochebuena */
+.nochebuena{background:linear-gradient(160deg,#fffaf0,#fff);border:2px solid var(--oro);border-radius:14px;padding:16px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px rgba(212,175,55,.5)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<canvas id="confeti" aria-hidden="true"></canvas>
+
+<button class="musica" id="btnMusica" aria-label="Activar música navideña" aria-pressed="false">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5a2.5 2.5 0 1 1-2-2.45V5.2l12-2.2v12.5a2.5 2.5 0 1 1-2-2.45V7.3L9 8.8z"/></svg>
+</button>
+
+<div id="bannerTest"></div>
+
+<main class="marco">
+  <svg class="esquina tl" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 40V14Q4 4 14 4h26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 34V16q0-6 6-6h18" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="5" fill="currentColor"/><path d="M8 3l1.3 3.4L13 8l-3.7 1.6L8 13l-1.3-3.4L3 8l3.7-1.6z" fill="#B31B2C"/></svg>
+  <svg class="esquina tr" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 40V14Q4 4 14 4h26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 34V16q0-6 6-6h18" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="5" fill="currentColor"/><path d="M8 3l1.3 3.4L13 8l-3.7 1.6L8 13l-1.3-3.4L3 8l3.7-1.6z" fill="#B31B2C"/></svg>
+  <svg class="esquina bl" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 40V14Q4 4 14 4h26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 34V16q0-6 6-6h18" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="5" fill="currentColor"/><path d="M8 3l1.3 3.4L13 8l-3.7 1.6L8 13l-1.3-3.4L3 8l3.7-1.6z" fill="#B31B2C"/></svg>
+  <svg class="esquina br" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 40V14Q4 4 14 4h26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 34V16q0-6 6-6h18" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="5" fill="currentColor"/><path d="M8 3l1.3 3.4L13 8l-3.7 1.6L8 13l-1.3-3.4L3 8l3.7-1.6z" fill="#B31B2C"/></svg>
+
+  <header class="cabecera">
+    <h1 class="titulo">Hasta el 24</h1>
+    <svg class="mono" viewBox="0 0 86 50" aria-hidden="true">
+      <path d="M43 25C30 6 8 4 8 18s20 14 35 7z" fill="#FFB6C1" stroke="#E83E8C" stroke-width="2.5"/>
+      <path d="M43 25C56 6 78 4 78 18s-20 14-35 7z" fill="#FFB6C1" stroke="#E83E8C" stroke-width="2.5"/>
+      <path d="M18 14q10 2 20 9M68 14q-10 2-20 9" stroke="#E83E8C" stroke-width="1.5" fill="none" opacity=".6"/>
+      <path d="M40 27l-12 21 6-2 4 4 6-21zM46 27l12 21-6-2-4 4-6-21z" fill="#E83E8C"/>
+      <ellipse cx="43" cy="25" rx="7" ry="6" fill="#E83E8C" stroke="#fff" stroke-width="1.5"/>
+    </svg>
+    <div class="etiquetas">
+      <span class="etiqueta" id="lblElla">PARA ALEJANDRA</span>
+      <span class="etiqueta b" id="lblTu">DE PARTE DE ENGEL</span>
+    </div>
+    <p class="cuenta" id="cuenta"></p>
+  </header>
+
+  <section class="grid" id="grid" aria-label="Calendario de adviento"></section>
+</main>
+<p class="pie" id="pie">con todo mi amor ♥</p>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+  <article class="postal" id="postal"></article>
+</div>
+
+<script>
+/* ============================================================================
+   ✏️  CONFIGURACIÓN — edita solo este bloque
+   ----------------------------------------------------------------------------
+   · Cada día tiene una "frase" (siempre se muestra) y un "tipo" de sorpresa:
+     carta | foto | cancion | vale | recuerdo | reto | rasca | trivia
+   · Fotos: súbelas a la carpeta "fotos/" del repositorio con el nombre que
+     pongas en "foto" (ej. fotos/dia05.jpg). Si no existe, sale un marcador bonito.
+   · Para probar: agrega ?test al final de la URL (todo desbloqueado),
+     o ?test&dia=10 para simular que hoy es 10 de diciembre.
+   ========================================================================== */
+const CONFIG = {
+  nombreElla: "Alejandra",
+  nombreTu:   "Engel",
+  anio: 2026,                 // año del calendario (diciembre de este año)
+  whatsapp: "",               // opcional: tu número con código de país, solo dígitos (ej. "50499998888"). Vacío = sin botón
+
+  mensajesToastBloqueado: [
+    "¡Todavía no, paciencia mi amor! 💕",
+    "¡Trampa detectada! Aún falta para este regalo 🎄",
+    "Guarda esa curiosidad para su día ✨",
+    "Ese regalito todavía se está envolviendo 🎁",
+    "Sé que eres curiosa… pero aún no 🙈",
+    "Los duendes dicen que esperes un poquito más 🧝"
+  ],
+
+  dias: [
+    { // 1
+      frase: "Contigo, hasta diciembre se siente como un abrazo calientito.",
+      tipo: "carta", titulo: "Bienvenida a tu calendario",
+      texto: "Mi amor, este calendario lo hice pensando en ti, día por día.\nCada casilla guarda algo pequeñito: una frase, un recuerdo, un vale, una canción… porque quiero que cada mañana de diciembre empiece con una sonrisa.\nNo hagas trampa, ¿eh? Una por día. Te quiero muchísimo."
+    },
+    { // 2
+      frase: "Eres mi lugar favorito en todo el mundo, y ni siquiera tienes que estar cerca para que lo sea.",
+      tipo: "vale", vale: "Una cita sorpresa", detalle: "Yo planeo todo: tú solo te arreglas y te dejas consentir."
+    },
+    { // 3
+      frase: "Si el amor tuviera banda sonora, la tuya sería mi canción en repeat.",
+      tipo: "cancion", titulo: "Mi persona favorita", artista: "Alejandro Sanz & Camila Cabello",
+      enlace: "https://www.youtube.com/results?search_query=Mi+persona+favorita+Alejandro+Sanz+Camila+Cabello",
+      nota: "Porque eso eres: mi persona favorita. Escúchala pensando en mí. ✏️ (cámbiala por nuestra canción si quieres)"
+    },
+    { // 4
+      frase: "Me haces querer ser mejor cada día, sin pedírmelo nunca.",
+      tipo: "reto", pregunta: "¿Cuál fue el primer detalle mío que te hizo sonreír?",
+      extra: "Respóndeme hoy con un audio. Yo también te cuento el mío 😊"
+    },
+    { // 5
+      frase: "Cada foto contigo es mi prueba de que los sueños sí se cumplen.",
+      tipo: "foto", foto: "fotos/dia05.jpg", pie: "Mi foto favorita de nosotros"
+    },
+    { // 6
+      frase: "De todos los caminos posibles, el mejor fue el que me llevó a ti.",
+      tipo: "recuerdo", fecha: "El día que nos conocimos", titulo: "Cómo empezó todo",
+      texto: "Todavía me acuerdo de cómo me sentí ese día. No sabía que estaba conociendo a la persona más importante de mi vida. ✏️ (escribe aquí tu versión de la historia)"
+    },
+    { // 7  (juego: rasca y gana)
+      frase: "Contigo, hasta lo simple se vuelve un regalo.",
+      tipo: "rasca", instruccion: "Rasca la tarjeta dorada con tu dedo ✨",
+      premio: "¡Una cena romántica!", premioDetalle: "En el lugar que tú elijas. Mándame captura para reservar 🍝"
+    },
+    { // 8
+      frase: "Tu risa es mi sonido favorito del universo.",
+      tipo: "vale", vale: "Un masaje relajante", detalle: "30 minutos, con música suave y sin prisas."
+    },
+    { // 9
+      frase: "Te elegiría a ti, en cualquier vida y en cualquier diciembre.",
+      tipo: "cancion", titulo: "Perfect", artista: "Ed Sheeran",
+      enlace: "https://www.youtube.com/results?search_query=Perfect+Ed+Sheeran",
+      nota: "Cada vez que la escucho me imagino bailando contigo en la sala, despacito."
+    },
+    { // 10
+      frase: "Tu mano en la mía es mi idea de hogar.",
+      tipo: "reto", pregunta: "Reto del día: mándame una selfie haciendo tu mejor cara navideña 🎅",
+      extra: "Prometo mandarte la mía también (y que sea peor)."
+    },
+    { // 11
+      frase: "Eres la casualidad más bonita que me ha pasado.",
+      tipo: "foto", foto: "fotos/dia11.jpg", pie: "Aquí ya te quería un montón"
+    },
+    { // 12
+      frase: "Si me preguntan por la magia de la Navidad, voy a decir tu nombre.",
+      tipo: "carta", titulo: "Un poema chiquito",
+      texto: "Si diciembre tiene luces,\nyo te tengo a ti, que brillas más;\nsi el frío viene a buscarme,\ntu abrazo es mi lugar de paz.\nNo pido nieve ni estrellas,\nni regalos bajo el pino:\nsolo pido, cada año,\nseguir siendo tu camino."
+    },
+    { // 13  (juego: trivia — ✏️ ajusta las respuestas correctas: "ok" es el índice 0,1,2…)
+      frase: "Nadie me conoce como tú, y nadie me hace sonreír así.",
+      tipo: "trivia", titulo: "¿Cuánto nos conocemos?",
+      preguntas: [
+        { q: "¿Quién de los dos dijo 'te quiero' primero?", ops: ["Yo, Alejandra", "Engel", "Los dos al mismo tiempo"], ok: 1 },
+        { q: "¿Cuál es mi comida favorita para compartir contigo?", ops: ["Pizza", "Tacos", "Sushi", "Lo que tú quieras"], ok: 3 },
+        { q: "¿Qué es lo que más me gusta de ti?", ops: ["Tu sonrisa", "Tu forma de cuidarme", "Tus ojos", "Todo (respuesta correcta)"], ok: 3 }
+      ]
+    },
+    { // 14
+      frase: "Quiero despertar contigo todos los días de todos los inviernos.",
+      tipo: "vale", vale: "Un desayuno en la cama", detalle: "Café o chocolate, pancakes y muchos besos de buenos días."
+    },
+    { // 15
+      frase: "Nuestros recuerdos son mi tesoro más bonito, y apenas estamos empezando.",
+      tipo: "recuerdo", fecha: "Nuestra primera cita", titulo: "Los nervios más bonitos",
+      texto: "Me acuerdo de los nervios, de lo que pedimos, de cómo se me pasó el tiempo volando a tu lado. ✏️ (cuéntale el detalle que tú recuerdas)"
+    },
+    { // 16
+      frase: "No necesito nada más debajo del árbol si te tengo a ti.",
+      tipo: "cancion", titulo: "All I Want for Christmas Is You", artista: "Mariah Carey",
+      enlace: "https://www.youtube.com/results?search_query=All+I+Want+for+Christmas+Is+You+Mariah+Carey",
+      nota: "Clásica, sí, pero dice exactamente lo que siento: lo único que quiero esta Navidad eres tú."
+    },
+    { // 17
+      frase: "Amarte es lo más fácil y lo más bonito que hago.",
+      tipo: "reto", pregunta: "Si pudiéramos viajar a cualquier lugar del mundo mañana, ¿a dónde iríamos?",
+      extra: "Piénsalo bien… a lo mejor lo hacemos realidad algún día ✈️"
+    },
+    { // 18
+      frase: "Eres arte, Alejandra; yo solo tengo la suerte de mirarte.",
+      tipo: "foto", foto: "fotos/dia18.jpg", pie: "Mi obra de arte favorita"
+    },
+    { // 19
+      frase: "Mi plan favorito siempre será cualquiera que te incluya.",
+      tipo: "vale", vale: "Una noche de pelis navideñas", detalle: "Tú eliges la película, yo pongo las palomitas, la cobija y los abrazos."
+    },
+    { // 20
+      frase: "Contigo aprendí que el amor también es paz.",
+      tipo: "carta", titulo: "Gracias",
+      texto: "Gracias por tu paciencia, por tus abrazos cuando más los necesito y por hacerme sentir en casa.\nGracias por reírte de mis chistes malos y por creer en mí incluso cuando yo dudo.\nEste año fue mejor porque estuviste tú."
+    },
+    { // 21
+      frase: "Gracias por quedarte, por cuidarme y por quererme tan bonito.",
+      tipo: "recuerdo", fecha: "Un día cualquiera… que no fue cualquiera", titulo: "El momento en que lo supe",
+      texto: "Hubo un momento en que te miré y pensé: es ella. Desde ese día no he dejado de pensarlo. ✏️ (escribe cuál fue ese momento)"
+    },
+    { // 22
+      frase: "Si pudiera envolver un sentimiento, te regalaría cómo me haces sentir.",
+      tipo: "vale", vale: "Un abrazo infinito", detalle: "Sin límite de tiempo. Canjeable las veces que quieras, válido para siempre."
+    },
+    { // 23
+      frase: "Mañana es Nochebuena, pero mi mejor regalo llegó el día que llegaste tú.",
+      tipo: "reto", pregunta: "Escribe 3 deseos para nosotros en el próximo año.",
+      extra: "Mañana te cuento los míos. Guárdalos, que los vamos a cumplir 🌟"
+    },
+    { // 24  (Nochebuena — confeti)
+      frase: "Hoy, mañana y todas las Navidades que vengan: te elijo a ti.",
+      tipo: "carta", titulo: "Carta de Nochebuena",
+      texto: "Mi amor:\nLlegamos al 24. Espero que cada casilla te haya sacado una sonrisa, porque cada una la hice pensando en ti.\nEsta Navidad quiero darte las gracias por existir, por elegirme y por llenar mis días de cosas bonitas. Eres mi persona favorita, mi paz y mi alegría.\nQue esta sea la primera de muchas Navidades juntos. Te amo con todo mi corazón.\n¡Feliz Nochebuena! 🎄"
+    }
+  ]
+};
+
+/* ============================================================================
+   A partir de aquí no necesitas tocar nada 🙂
+   ========================================================================== */
+
+// Orden visual (desordenado pero fijo) y tamaño: "" 1x1 · w 2x1 · t 1x2 · g 2x2
+const LAYOUT = [
+  [13,"g"],[2,""],[19,""],[5,"t"],[22,""],[4,""],[10,"w"],[16,""],[1,""],[20,"t"],
+  [8,""],[23,""],[3,"w"],[11,""],[17,""],[7,"g"],[14,""],[9,""],[21,"w"],[6,""],
+  [15,"t"],[12,""],[18,"w"]
+];
+const ICONO_DIA = {1:"carta",2:"mono",3:"campana",4:"corazon",5:"esfera",6:"estrella",7:"regalo",8:"taza",9:"baston",
+  10:"guante",11:"copo",12:"arbol",13:"cascanueces",14:"taza2",15:"acebo",16:"campana2",17:"trineo",18:"corazon2",
+  19:"munieco",20:"vela",21:"bota",22:"mono2",23:"luna",24:"estrella"};
+
+const I = {
+  corazon:'<path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2A5.4 5.4 0 0 1 12 6.2a5.4 5.4 0 0 1 9.6 5.6C19.5 16.4 12 21 12 21z"/>',
+  estrella:'<path fill="currentColor" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/>',
+  esfera:'<circle cx="12" cy="14" r="7" fill="currentColor"/><rect x="10" y="4.5" width="4" height="3" rx=".8" fill="currentColor"/><path d="M12 4.5V2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6 13q6 3 12 0" stroke="#fff" stroke-opacity=".6" stroke-width="1.3" fill="none"/>',
+  arbol:'<path fill="currentColor" d="M12 2l5 6h-2.5l4 5.5h-2.8L20 19H4l4.3-5.5H5.5l4-5.5H7z"/><rect x="10.7" y="19" width="2.6" height="3" fill="currentColor"/>',
+  baston:'<path d="M9 22V8.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M8.5 19l2-1.2M8.5 15l2-1.2M8.5 11l2-1.2M11 6l1.5 1.6M15 5.6l.6 2" stroke="#fff" stroke-opacity=".7" stroke-width="1.3"/>',
+  copo:'<g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2M4 10.3l3.1-.6-1-3M20 13.7l-3.1.6 1 3M4 13.7l3.1.6-1 3M20 10.3l-3.1-.6 1-3"/></g>',
+  bota:'<path fill="currentColor" d="M8 2h8v9.5l3.4 3.2a3.6 3.6 0 0 1-5 5.2L7.5 13.5A3 3 0 0 1 6.5 11V3.5A1.5 1.5 0 0 1 8 2z"/><rect x="6.5" y="2" width="9.5" height="3.4" rx="1" fill="#fff" fill-opacity=".7"/>',
+  munieco:'<circle cx="12" cy="16" r="6" fill="currentColor"/><circle cx="12" cy="7" r="4.2" fill="currentColor"/><path d="M8.5 3.6h7M10 3.6V1.5h4v2.1" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="14.5" r=".9" fill="#fff" fill-opacity=".8"/><circle cx="12" cy="17.5" r=".9" fill="#fff" fill-opacity=".8"/>',
+  taza:'<path fill="currentColor" d="M4 9h12v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 2.5q1.5 1.5 0 3t0 3M12 2.5q1.5 1.5 0 3t0 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  taza2:'<path fill="currentColor" d="M5 8h11v8a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="#fff" fill-opacity=".75" d="M10.5 16.5s-2.6-1.5-2.6-3.1a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.6-2.6 3.1-2.6 3.1z"/>',
+  mono:'<path fill="currentColor" d="M12 12C9 6 3 5 3 9s6 4.5 9 3zm0 0c3-6 9-7 9-3s-6 4.5-9 3z"/><path fill="currentColor" d="M11 12.5l-4 9 2.3-.8 1.4 1.8 2-9.5zm2 0l4 9-2.3-.8-1.4 1.8-2-9.5z"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/>',
+  mono2:'<rect x="3" y="10" width="18" height="11" rx="1.5" fill="currentColor"/><path d="M12 10C9.5 5 5 4.5 5 7.5S9 10 12 10zm0 0c2.5-5 7-5.5 7-2.5S15 10 12 10z" fill="currentColor"/><rect x="10.7" y="10" width="2.6" height="11" fill="#fff" fill-opacity=".6"/>',
+  carta:'<rect x="2.5" y="5" width="19" height="14" rx="2" fill="currentColor"/><path d="M3 6l9 7 9-7" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/><path fill="#fff" d="M12 17.2s-2.2-1.3-2.2-2.7a1.2 1.2 0 0 1 2.2-.6 1.2 1.2 0 0 1 2.2.6c0 1.4-2.2 2.7-2.2 2.7z" fill-opacity=".85"/>',
+  acebo:'<path fill="currentColor" d="M12 13C9 7 4 7 2.5 9.5c1.7.2 1.6 1.6.6 2.5 1.6.3 1.7 1.8.7 2.7C7 16.5 10.5 16 12 13zm0 0c3-6 8-6 9.5-3.5-1.7.2-1.6 1.6-.6 2.5-1.6.3-1.7 1.8-.7 2.7C17 16.5 13.5 16 12 13z"/><circle cx="10.6" cy="13.6" r="2" fill="currentColor"/><circle cx="13.4" cy="13.6" r="2" fill="currentColor"/><circle cx="12" cy="11.4" r="2" fill="currentColor"/>',
+  trineo:'<path d="M3 17h15.5a3 3 0 0 0 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path fill="currentColor" d="M4 7h3l1.5 5H17l1-3h2l-1.6 6H6.5z"/><path d="M7 15v2M16 15v2" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M11 3.5h4v6h-4z" opacity=".75"/>',
+  campana:'<path fill="currentColor" d="M12 3a1.5 1.5 0 0 1 1.5 1.5v.4A6 6 0 0 1 18 10.8V15l2 2.5H4L6 15v-4.2a6 6 0 0 1 4.5-5.9v-.4A1.5 1.5 0 0 1 12 3z"/><circle cx="12" cy="19.6" r="2" fill="currentColor"/>',
+  campana2:'<path fill="currentColor" d="M8 4a4 4 0 0 1 4 4v4l1.5 2.5h-11L4 12V8a4 4 0 0 1 4-4zM16 6a4 4 0 0 1 4 4v4l1.5 2.5H14l-.8-1.3V12z"/><circle cx="8" cy="16.5" r="1.6" fill="currentColor"/><circle cx="17.5" cy="18.5" r="1.6" fill="currentColor"/><path d="M8 4q4-3 8 2" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+  regalo:'<rect x="3" y="9" width="18" height="12" rx="1.5" fill="currentColor"/><rect x="2" y="7" width="20" height="4" rx="1" fill="currentColor"/><rect x="10.7" y="7" width="2.6" height="14" fill="#fff" fill-opacity=".6"/><path d="M12 7C10 3 6 3 6.5 5.5S11 7 12 7zm0 0c2-4 6-4 5.5-1.5S13 7 12 7z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  corazon2:'<path fill="currentColor" d="M9 19s-6-3.7-7.7-7.4A4.3 4.3 0 0 1 9 7.2a4.3 4.3 0 0 1 7.7 4.4C15 15.3 9 19 9 19z"/><path fill="currentColor" opacity=".7" d="M17 11.5s-2.6-1.6-3.3-3.2A1.9 1.9 0 0 1 17 6.4a1.9 1.9 0 0 1 3.3 1.9C19.6 9.9 17 11.5 17 11.5z" transform="translate(1 -3)"/>',
+  guante:'<path fill="currentColor" d="M8 21h8v-3l2.5-4.5a2 2 0 0 0-3.4-2L15 12V5.5a3.5 3.5 0 0 0-7 0V18z"/><rect x="7.5" y="18" width="9" height="4" rx="1" fill="#fff" fill-opacity=".7"/>',
+  vela:'<rect x="9" y="10" width="6" height="11" rx="1" fill="currentColor"/><path d="M12 9c-2-2-1-4 0-6 1 2 2 4 0 6z" fill="currentColor"/><path d="M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 9l1 1M18 9l-1 1M12 2v-.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  luna:'<path fill="currentColor" d="M15 3a9 9 0 1 0 6 15.3A8 8 0 0 1 15 3z"/><path fill="currentColor" d="M18 4l.7 1.6 1.6.7-1.6.7L18 8.6l-.7-1.6-1.6-.7 1.6-.7z"/>',
+  cascanueces:'<rect x="8" y="2" width="8" height="5" rx="1" fill="currentColor"/><rect x="7" y="6.5" width="10" height="1.6" fill="currentColor"/><rect x="8.8" y="8.3" width="6.4" height="5" rx="1" fill="currentColor" opacity=".8"/><rect x="7.5" y="13.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M9.5 18.5V22M14.5 18.5V22" stroke="currentColor" stroke-width="2"/><path d="M10 11.5h4" stroke="#fff" stroke-width="1"/>'
+};
+const svg = (n, cls="ico") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||I.corazon}</svg>`;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parrafos = t => esc(t).split("\n").map(p => `<p>${p}</p>`).join("");
+
+/* ---------- Fecha, modo prueba y estado ---------- */
+const params = new URLSearchParams(location.search);
+const TEST = params.has("test");
+const DIA_SIM = parseInt(params.get("dia"), 10);
+const CLAVE = TEST ? "hastael24-test" : "hastael24";
+function ahora(){ return (TEST && DIA_SIM) ? new Date(CONFIG.anio, 11, DIA_SIM, 12) : new Date(); }
+function disponible(n){
+  if (TEST && !DIA_SIM) return true;
+  return ahora() >= new Date(CONFIG.anio, 11, n);
+}
+function diaDeHoy(){ const d = ahora(); return (d.getFullYear()===CONFIG.anio && d.getMonth()===11) ? d.getDate() : 0; }
+
+let estado;
+try { estado = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch(e){ estado = {}; }
+estado.abiertas = estado.abiertas || [];
+estado.canjeados = estado.canjeados || [];
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch(e){} };
+
+/* ---------- Encabezado ---------- */
+document.getElementById("lblElla").textContent = "PARA " + CONFIG.nombreElla.toUpperCase();
+document.getElementById("lblTu").textContent = "DE PARTE DE " + CONFIG.nombreTu.toUpperCase();
+document.title = `Hasta el 24 · Para ${CONFIG.nombreElla}`;
+(function cuenta(){
+  const el = document.getElementById("cuenta"), d = ahora();
+  const hoy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const inicio = new Date(CONFIG.anio, 11, 1), noche = new Date(CONFIG.anio, 11, 24);
+  const faltan = Math.round((noche - hoy) / 864e5);
+  if (hoy < inicio) {
+    const f = Math.round((inicio - hoy) / 864e5);
+    el.innerHTML = f === 1 ? "✨ ¡Mañana se abre tu primera casilla! ✨" : `Tu calendario empieza en <b>${f}</b> días ✨`;
+  } else if (faltan > 1) el.innerHTML = `Faltan <b>${faltan}</b> días para Nochebuena 🎄`;
+  else if (faltan === 1) el.innerHTML = "¡Mañana es Nochebuena! 🎄";
+  else if (faltan === 0) el.innerHTML = "✨ ¡Hoy es Nochebuena! ✨";
+  else el.innerHTML = "Gracias por este diciembre juntos ♥";
+})();
+
+if (TEST) {
+  const b = document.getElementById("bannerTest");
+  b.className = "banner-test";
+  b.innerHTML = `<span>🧪 <b>Modo prueba</b> — ${DIA_SIM ? "simulando el " + DIA_SIM + " de diciembre" : "todo desbloqueado"}. Tus pruebas no afectan su calendario.</span><button id="reiniciar">Reiniciar</button>`;
+  document.getElementById("reiniciar").onclick = () => { localStorage.removeItem(CLAVE); location.reload(); };
+}
+
+/* ---------- Cuadrícula ---------- */
+const grid = document.getElementById("grid");
+const hoyN = diaDeHoy();
+LAYOUT.forEach(([n, tam], i) => grid.appendChild(crearCaja(n, tam, "th-" + (i % 6))));
+grid.appendChild(crearCaja(24, "", "d24"));
+
+function crearCaja(n, tam, clase){
+  const b = document.createElement("button");
+  b.className = `caja ${clase} ${tam}`.trim();
+  b.dataset.dia = n;
+  b.setAttribute("aria-label", `Día ${n}`);
+  b.innerHTML = `<span class="cv"></span><span class="ch"></span>${svg(ICONO_DIA[n])}`
+    + (n === 24 ? svg("arbol","ico2") + `<span class="noche">Nochebuena</span>` : "")
+    + `<span class="num">${n}</span><span class="insignia">♥</span>`;
+  if (estado.abiertas.includes(n)) b.classList.add("abierta");
+  if (n === hoyN) b.classList.add("hoy");
+  b.addEventListener("click", () => tocar(b, n));
+  return b;
+}
+
+function tocar(b, n){
+  if (!disponible(n)) {
+    b.classList.remove("sacudir"); void b.offsetWidth; b.classList.add("sacudir");
+    const m = CONFIG.mensajesToastBloqueado;
+    toast(m[Math.floor(Math.random() * m.length)]);
+    if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+    return;
+  }
+  if (b.classList.contains("abierta")) return abrirModal(n);
+  b.classList.add("abriendo");
+  setTimeout(() => {
+    b.classList.remove("abriendo"); b.classList.add("abierta");
+    if (!estado.abiertas.includes(n)) { estado.abiertas.push(n); guardar(); }
+    abrirModal(n);
+  }, 750);
+}
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("ver");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("ver"), 2600);
+}
+
+/* ---------- Modal ---------- */
+const modal = document.getElementById("modal"), postal = document.getElementById("postal");
+function abrirModal(n){
+  const d = CONFIG.dias[n - 1] || { frase: "Te quiero ♥", tipo: "carta", texto: "" };
+  postal.innerHTML = `
+    <button class="cerrar-x" aria-label="Cerrar">×</button>
+    <div class="sello">${svg(ICONO_DIA[n], "")}</div>
+    <h2 id="modalTitulo">Día ${n}</h2>
+    <h3>${n === 24 ? "Nochebuena" : "Para ti, " + esc(CONFIG.nombreElla)}</h3>
+    <blockquote class="frase">${esc(d.frase)}<span class="cora">♥</span></blockquote>
+    <div class="sorpresa">${contenido(d, n)}</div>
+    <div class="acciones"><button class="btn cerrar">Cerrar ♥</button></div>`;
+  modal.classList.add("ver"); document.body.classList.add("modal-abierto");
+  postal.scrollTop = 0;
+  postal.querySelectorAll(".cerrar,.cerrar-x").forEach(x => x.onclick = cerrarModal);
+  postal.querySelector(".cerrar").focus({ preventScroll: true });
+  activar(d, n);
+  if (n === 24) setTimeout(confeti, 250);
+}
+function cerrarModal(){ modal.classList.remove("ver"); document.body.classList.remove("modal-abierto"); }
+modal.addEventListener("click", e => { if (e.target === modal) cerrarModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
+
+function botonWhats(texto){
+  if (!CONFIG.whatsapp) return "";
+  const url = `https://wa.me/${CONFIG.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`;
+  return `<div class="acciones"><a class="btn sec" href="${url}" target="_blank" rel="noopener">Responder por WhatsApp 💬</a></div>`;
+}
+
+function contenido(d, n){
+  switch (d.tipo) {
+    case "carta":
+      return `<div class="${n === 24 ? "nochebuena" : ""}">${d.titulo ? `<p class="carta-t">${esc(d.titulo)}</p>` : ""}${parrafos(d.texto)}<p class="firma">— ${esc(CONFIG.nombreTu)}</p></div>`;
+    case "foto":
+      return `<figure class="polaroid">
+        <img src="${esc(d.foto)}" alt="${esc(d.pie)}" onerror="this.closest('.polaroid').classList.add('sin-foto')">
+        <div class="vacia"><div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 4l-1.5 2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg>Aquí va una foto nuestra 📸<br><small>(muy pronto)</small></div></div>
+        <figcaption>${esc(d.pie)}</figcaption></figure>`;
+    case "cancion":
+      return `<div class="disco"><div class="vinilo"></div><div style="flex:1;min-width:0"><div class="t">${esc(d.titulo)}</div><div class="a">${esc(d.artista)}</div><div class="barra"><i></i></div></div></div>
+        ${d.nota ? `<div class="nota">${esc(d.nota)}</div>` : ""}
+        <div class="acciones"><a class="btn sec" href="${esc(d.enlace)}" target="_blank" rel="noopener">▶ Escuchar</a></div>`;
+    case "vale": {
+      const hecho = estado.canjeados.includes(n);
+      return `<div class="vale"><div class="por">VALE POR</div><div class="que">${esc(d.vale)}</div><p>${esc(d.detalle)}</p>
+        <small>Válido cuando tú quieras · Firmado: ${esc(CONFIG.nombreTu)}</small>
+        <div id="zonaCanje">${hecho ? `<span class="canjeado">¡CANJEADO!</span>` : `<button class="btn oro" id="btnCanje" style="margin-top:12px">Canjear 🎟️</button>`}</div></div>
+        ${botonWhats("¡Quiero canjear mi vale: " + d.vale + "! 🎟️")}`;
+    }
+    case "recuerdo":
+      return `<div class="recuerdo"><span class="fecha">📅 ${esc(d.fecha)}</span>${d.titulo ? `<p class="carta-t">${esc(d.titulo)}</p>` : ""}${parrafos(d.texto)}</div>`;
+    case "reto":
+      return `<div class="reto"><div style="font-size:1.8rem">💌</div><p class="q">${esc(d.pregunta)}</p>${d.extra ? `<p>${esc(d.extra)}</p>` : ""}</div>
+        ${botonWhats("Reto del día " + n + ": ")}`;
+    case "rasca":
+      return `<p style="text-align:center">${esc(d.instruccion)}</p>
+        <div class="rasca"><div class="premio"><div><b>${esc(d.premio)}</b>${esc(d.premioDetalle)}</div></div><canvas></canvas></div>`;
+    case "trivia":
+      return `<div class="trivia" id="trivia"></div>`;
+    default:
+      return parrafos(d.texto);
+  }
+}
+
+function activar(d, n){
+  if (d.tipo === "vale") {
+    const btn = document.getElementById("btnCanje");
+    if (btn) btn.onclick = () => {
+      estado.canjeados.push(n); guardar();
+      document.getElementById("zonaCanje").innerHTML = `<span class="canjeado">¡CANJEADO!</span>`;
+      toast("¡Vale canjeado! Avísame para cumplirlo 💕");
+      miniConfeti();
+    };
+  }
+  if (d.tipo === "rasca") iniciarRasca(postal.querySelector(".rasca canvas"));
+  if (d.tipo === "trivia") iniciarTrivia(d);
+}
+
+/* ---------- Rasca y gana ---------- */
+function iniciarRasca(cv){
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const c = cv.getContext("2d"); c.scale(dpr, dpr);
+  const g = c.createLinearGradient(0, 0, r.width, r.height);
+  g.addColorStop(0, "#a8821c"); g.addColorStop(.3, "#D4AF37"); g.addColorStop(.5, "#F9E076"); g.addColorStop(.7, "#D4AF37"); g.addColorStop(1, "#9c7814");
+  c.fillStyle = g; c.fillRect(0, 0, r.width, r.height);
+  c.fillStyle = "rgba(255,255,255,.25)";
+  for (let i = 0; i < 70; i++) { c.beginPath(); c.arc(Math.random()*r.width, Math.random()*r.height, Math.random()*1.8+.4, 0, 7); c.fill(); }
+  c.fillStyle = "#7E1020"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = "700 20px Quicksand, sans-serif"; c.fillText("✨ Rasca aquí ✨", r.width/2, r.height/2);
+  c.globalCompositeOperation = "destination-out"; c.lineCap = c.lineJoin = "round"; c.lineWidth = 34;
+  let pintando = false, ult = null, cuenta = 0, listo = false;
+  const pos = e => { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+  cv.addEventListener("pointerdown", e => { pintando = true; ult = pos(e); cv.setPointerCapture(e.pointerId); rascar(ult); });
+  cv.addEventListener("pointermove", e => { if (pintando) rascar(pos(e)); });
+  const fin = () => { pintando = false; ult = null; revisar(); };
+  cv.addEventListener("pointerup", fin); cv.addEventListener("pointercancel", fin);
+  function rascar(p){
+    c.beginPath(); c.moveTo((ult||p).x, (ult||p).y); c.lineTo(p.x + .1, p.y); c.stroke(); ult = p;
+    if (++cuenta % 12 === 0) revisar();
+  }
+  function revisar(){
+    if (listo) return;
+    const data = c.getImageData(0, 0, cv.width, cv.height).data;
+    let vacios = 0, total = 0;
+    for (let i = 3; i < data.length; i += 4 * 40) { total++; if (data[i] === 0) vacios++; }
+    if (vacios / total > .5) { listo = true; cv.classList.add("fuera"); miniConfeti(); if (navigator.vibrate) navigator.vibrate(80); }
+  }
+}
+
+/* ---------- Trivia ---------- */
+function iniciarTrivia(d){
+  const box = document.getElementById("trivia"); let i = 0, pts = 0;
+  const pintar = () => {
+    if (i >= d.preguntas.length) {
+      const msg = pts === d.preguntas.length ? "¡Perfecta! Me conoces mejor que nadie 💖" : pts >= 2 ? "¡Casi perfecta! Te doy un beso extra por intentarlo 😘" : "Ups… nos toca una cita para conocernos más 😏";
+      box.innerHTML = `<div class="resultado"><p class="carta-t">${esc(d.titulo || "Trivia")}</p><div class="pts">${pts}/${d.preguntas.length}</div><p>${msg}</p><button class="btn sec" id="otraVez">Jugar otra vez</button></div>`;
+      document.getElementById("otraVez").onclick = () => { i = 0; pts = 0; pintar(); };
+      if (pts === d.preguntas.length) miniConfeti();
+      return;
+    }
+    const p = d.preguntas[i];
+    box.innerHTML = `<p class="prog">${esc(d.titulo || "Trivia")} · Pregunta ${i + 1} de ${d.preguntas.length}</p><p class="preg">${esc(p.q)}</p>
+      <div class="opciones">${p.ops.map((o, k) => `<button class="op" data-k="${k}">${esc(o)}</button>`).join("")}</div>`;
+    box.querySelectorAll(".op").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      box.querySelectorAll(".op").forEach(x => { x.disabled = true; if (+x.dataset.k === p.ok) x.classList.add("ok"); });
+      if (k === p.ok) pts++; else b.classList.add("mal");
+      setTimeout(() => { i++; pintar(); }, 1100);
+    });
+  };
+  pintar();
+}
+
+/* ---------- Nieve y corazones ---------- */
+const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function nieve(){
+  const cv = document.getElementById("nieve"), c = cv.getContext("2d");
+  let W, H, dpr, parts = [];
+  function tam(){ dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; c.setTransform(dpr,0,0,dpr,0,0); }
+  tam(); addEventListener("resize", tam);
+  const nNieve = W < 640 ? 42 : 70, nCor = W < 640 ? 7 : 12;
+  const nuevo = (cor, inicio) => cor
+    ? { cor:true, x:Math.random()*W, y:inicio ? Math.random()*H : H + 20, s:Math.random()*5+6, v:Math.random()*.35+.2, f:Math.random()*6, o:Math.random()*.35+.35 }
+    : { cor:false, x:Math.random()*W, y:inicio ? Math.random()*H : -10, s:Math.random()*2.4+1, v:Math.random()*.7+.35, f:Math.random()*6, o:Math.random()*.5+.45 };
+  for (let i = 0; i < nNieve; i++) parts.push(nuevo(false, true));
+  for (let i = 0; i < nCor; i++) parts.push(nuevo(true, true));
+  function corazon(x, y, s){ c.beginPath(); c.moveTo(x, y + s*.3); c.bezierCurveTo(x, y, x - s*.5, y, x - s*.5, y + s*.3); c.bezierCurveTo(x - s*.5, y + s*.6, x, y + s*.8, x, y + s); c.bezierCurveTo(x, y + s*.8, x + s*.5, y + s*.6, x + s*.5, y + s*.3); c.bezierCurveTo(x + s*.5, y, x, y, x, y + s*.3); c.fill(); }
+  function frame(t){
+    c.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.f += .01;
+      if (p.cor) { p.y -= p.v; p.x += Math.sin(p.f)*.35; c.fillStyle = `rgba(255,182,193,${p.o})`; corazon(p.x, p.y, p.s); if (p.y < -20) Object.assign(p, nuevo(true, false)); }
+      else { p.y += p.v; p.x += Math.sin(p.f)*.4; c.fillStyle = `rgba(255,255,255,${p.o})`; c.beginPath(); c.arc(p.x, p.y, p.s, 0, 7); c.fill(); if (p.y > H + 10) Object.assign(p, nuevo(false, false)); }
+    }
+    if (!document.hidden && !reducir) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !reducir) requestAnimationFrame(frame); });
+})();
+
+/* ---------- Confeti ---------- */
+let confetiActivo = false;
+function lanzarConfeti(cantidad, duracion){
+  const cv = document.getElementById("confeti"), c = cv.getContext("2d");
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  cv.width = W*dpr; cv.height = H*dpr; c.setTransform(dpr,0,0,dpr,0,0);
+  const colores = ["#D4AF37","#F9E076","#B31B2C","#E83E8C","#FFB6C1","#ffffff"];
+  const ps = Array.from({ length: cantidad }, () => ({
+    x: W/2 + (Math.random()-.5)*W*.3, y: H*.45,
+    vx: (Math.random()-.5)*14, vy: -Math.random()*14 - 4,
+    w: Math.random()*8+4, h: Math.random()*5+3, r: Math.random()*6, vr: (Math.random()-.5)*.3,
+    col: colores[Math.floor(Math.random()*colores.length)], cor: Math.random() < .15
+  }));
+  const t0 = performance.now(); confetiActivo = true;
+  (function paso(t){
+    const k = (t - t0) / duracion;
+    c.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.globalAlpha = Math.max(0, 1 - Math.max(0, k - .7)/.3);
+      c.fillStyle = p.col;
+      if (p.cor) { c.font = `${p.w*2}px serif`; c.fillText("♥", 0, 0); } else c.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      c.restore();
+    }
+    if (k < 1) requestAnimationFrame(paso); else { c.clearRect(0, 0, W, H); confetiActivo = false; }
+  })(t0);
+}
+function confeti(){ lanzarConfeti(reducir ? 60 : 260, 5000); setTimeout(() => lanzarConfeti(reducir ? 0 : 160, 4000), 900); }
+function miniConfeti(){ lanzarConfeti(reducir ? 30 : 90, 2600); }
+
+/* ---------- Caja de música (Web Audio, "Noche de paz", dominio público) ---------- */
+const Musica = (() => {
+  const N = { C4:60, D4:62, E4:64, F4:65, G4:67, A4:69, B4:71, C5:72, D5:74, E5:76, F5:77, G5:79 };
+  const mel = [["G4",1.5],["A4",.5],["G4",1],["E4",3],["G4",1.5],["A4",.5],["G4",1],["E4",3],
+    ["D5",2],["D5",1],["B4",3],["C5",2],["C5",1],["G4",3],
+    ["A4",2],["A4",1],["C5",1.5],["B4",.5],["A4",1],["G4",1.5],["A4",.5],["G4",1],["E4",3],
+    ["A4",2],["A4",1],["C5",1.5],["B4",.5],["A4",1],["G4",1.5],["A4",.5],["G4",1],["E4",3],
+    ["D5",2],["D5",1],["F5",1.5],["D5",.5],["B4",1],["C5",3],["E5",3],
+    ["C5",1.5],["G4",.5],["E4",1],["G4",1.5],["F4",.5],["D4",1],["C4",6]];
+  const bajos = ["C4","C4","C4","C4","G4","C4","F4","C4","F4","C4","G4","C4","C4","G4","C4","C4"];
+  const BEAT = .42;
+  let ctx, master, timer, on = false;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function nota(midi, t, vol, dur){
+    [1, 2, 3.01].forEach((mult, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = hz(midi) * mult;
+      const v = vol * [1, .35, .12][i];
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+    });
+  }
+  function programar(){
+    let t = ctx.currentTime + .1, compas = 0, acum = 0;
+    for (const [n, b] of mel) {
+      if (acum % 6 === 0 && bajos[compas]) { nota(N[bajos[compas]] - 12, t, .14, 2.6); compas++; }
+      nota(N[n] + 12, t, .22, 1.8);
+      t += b * BEAT; acum += b;
+    }
+    timer = setTimeout(programar, (t - ctx.currentTime + 1.2) * 1000);
+  }
+  function encender(){
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    master = ctx.createGain(); master.gain.value = .5;
+    const eco = ctx.createDelay(); eco.delayTime.value = .32;
+    const fb = ctx.createGain(); fb.gain.value = .28;
+    master.connect(ctx.destination); master.connect(eco); eco.connect(fb); fb.connect(eco); eco.connect(ctx.destination);
+    master._eco = eco;
+    programar(); on = true;
+  }
+  function apagar(){
+    clearTimeout(timer); on = false;
+    const m = master; m.gain.setTargetAtTime(0, ctx.currentTime, .15);
+    setTimeout(() => { m.disconnect(); m._eco.disconnect(); }, 900);
+  }
+  return { alternar(){ on ? apagar() : encender(); return on; } };
+})();
+const btnM = document.getElementById("btnMusica");
+btnM.addEventListener("click", () => {
+  const on = Musica.alternar();
+  btnM.classList.toggle("on", on);
+  btnM.setAttribute("aria-pressed", on);
+  btnM.setAttribute("aria-label", on ? "Silenciar música" : "Activar música navideña");
+});
+</script>
+</body>
+</html>
